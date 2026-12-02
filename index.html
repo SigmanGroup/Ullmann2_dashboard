@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Predicting Reactivity for Substrate Combinations for Cu-Catalyzed Ullmann C–N Coupling with N1, N2-diarylbenzene-1,2-diamine Ligands</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script src="https://unpkg.com/@rdkit/rdkit/dist/RDKit_minimal.js"></script>
+</head>
+<body>
+<main>
+<header>
+  <h1>Predicting Reactivity for Substrate Combinations for Cu-Catalyzed Ullmann C–N Coupling with N1, N2-diarylbenzene-1,2-diamine Ligands</h1>
+  <p>Enter an amine and aryl bromide SMILES to locate the substrate combination in the single-descriptor reactivity criterion and PCA-derived probability map.</p>
+</header>
+
+<section class="panel">
+  <div class="inputs">
+    <label>Amine SMILES<input id="amine" placeholder="Enter amine SMILES"></label>
+    <label>Aryl bromide SMILES<input id="bromide" placeholder="Enter aryl bromide SMILES"></label>
+  </div>
+  <button id="go" disabled>Loading chemistry engine…</button>
+  <p id="status"></p>
+</section>
+
+<section id="matches" class="panel hidden">
+  <h2>Library matching</h2>
+  <div class="matches">
+    <article><h3>Amine</h3><div class="info-line">Input structure</div><div id="amineSvg" class="structure"></div><div id="amineInfo"></div><h4>Matched library structure</h4><div id="matchedAmineSvg" class="structure"></div></article>
+    <article><h3>Aryl bromide</h3><div class="info-line">Input structure</div><div id="bromideSvg" class="structure"></div><div id="bromideInfo"></div><h4>Matched library structure</h4><div id="matchedBromideSvg" class="structure"></div></article>
+  </div>
+</section>
+
+<section id="results" class="panel hidden">
+  <h2>Substrate compatibility assessment</h2>
+  <p id="analogueWarning" class="warning hidden">No exact match for one or both inputs. The displayed criterion, PCA projection and probability use the closest matched library analogue(s), not the actual input substrate(s). Structural similarity does not establish reactivity equivalence.</p>
+  <div class="matches"><article><h3>Single-descriptor criterion</h3><p>Amine NBO lone-pair energy (minimum)</p><strong id="lpValue" class="result-value"></strong><p>Threshold: −0.344</p></article><article><h3>Polynomial logistic regression</h3><strong id="probability" class="result-value"></strong><p id="classResult"></p><p>PC1, PC2: <span id="pcValue"></span></p></article></div>
+  <p>Activity is defined as average yield &gt;20% across the six ligands, as implemented in the final model. Estimated probabilities are not predicted yields; the model was fitted to 34 substrate combinations and may be unreliable outside the sampled domain.</p>
+  <h3>Suggested starting ligands: L5, L8, or L12</h3><p>These ligands frequently exhibited the highest yields across both HTE screens. This is an empirical recommendation, not a substrate-specific ligand prediction or ranking.</p>
+</section>
+<section class="panel">
+  <div class="heading"><div><h2>Single-descriptor threshold plot</h2>
+  <p>Minimum amine NBO lone-pair energy versus observed average yield. Blue: active; light green: inactive. The red vertical line indicates input or analogue descriptor value; its experimental yield is unknown.</p></div>
+  <span id="prediction" class="badge">Waiting for input</span></div>
+  <div id="thresholdPlot" class="plot"></div>
+</section>
+
+<section class="panel">
+  <h2>PCA-derived probability map</h2>
+  <p>Second-degree polynomial logistic regression fitted to all 34 HTE combinations. The dashed line represents the 50% probability boundary. Marker size reflects observed average yield; external validation products were excluded from fitting. Historical plotted points use the original study descriptors; new input projections use the matched library descriptors, which may differ from those historical values.</p>
+  <div id="pcaPlot" class="plot"></div>
+</section>
+</main>
+
+<div id="structure-hover" class="structure-hover hidden-hover" aria-hidden="true">
+  <div class="hover-title" id="hover-product"></div>
+  <div class="hover-structures">
+    <div>
+      <div class="hover-label">Amine</div>
+      <div id="hover-amine-svg" class="hover-svg"></div>
+      <div id="hover-amine-smiles" class="hover-smiles"></div>
+    </div>
+    <div>
+      <div class="hover-label">Aryl bromide</div>
+      <div id="hover-bromide-svg" class="hover-svg"></div>
+      <div id="hover-bromide-smiles" class="hover-smiles"></div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body></html>
